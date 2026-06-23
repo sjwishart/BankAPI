@@ -1,0 +1,67 @@
+{
+  "accounts": [
+    {
+      "accountId": "ACC-0001",
+      "identification": "02-1234-0567890-00",
+      "currency": "NZD",
+      "name": "NZAB Operating Account"
+    },
+    {
+      "accountId": "ACC-0002",
+      "identification": "02-1234-0567890-25",
+      "currency": "NZD",
+      "name": "NZAB Call Account"
+    }
+  ],
+  "balances": {
+    "ACC-0001": [
+      { "type": "OPBD", "amount": "10000.00", "currency": "NZD", "asOf": "2026-06-01T00:00:00" },
+      { "type": "CLBD", "amount": "10325.50", "currency": "NZD", "asOf": "2026-06-23T00:00:00" }
+    ],
+    "ACC-0002": [
+      { "type": "OPBD", "amount": "50000.00", "currency": "NZD", "asOf": "2026-06-01T00:00:00" },
+      { "type": "CLBD", "amount": "50000.00", "currency": "NZD", "asOf": "2026-06-23T00:00:00" }
+    ]
+  },
+  "transactions": {
+    "ACC-0001": [
+      {
+        "transactionId": "TXN-1001",
+        "amount": "1500.00",
+        "currency": "NZD",
+        "creditDebit": "CRDT",
+        "status": "BOOK",
+        "bookingDate": "2026-06-05",
+        "valueDate": "2026-06-05",
+        "description": "Client settlement ACME LTD",
+        "counterparty": "ACME LTD",
+        "reference": "INV-4821"
+      },
+      {
+        "transactionId": "TXN-1002",
+        "amount": "1174.50",
+        "currency": "NZD",
+        "creditDebit": "DBIT",
+        "status": "BOOK",
+        "bookingDate": "2026-06-10",
+        "valueDate": "2026-06-10",
+        "description": "Office rent June",
+        "counterparty": "PROPERTY HOLDINGS NZ",
+        "reference": "RENT-0626"
+      },
+      {
+        "transactionId": "TXN-1003",
+        "amount": "200.00",
+        "currency": "NZD",
+        "creditDebit": "DBIT",
+        "status": "PDNG",
+        "bookingDate": "2026-06-23",
+        "valueDate": null,
+        "description": "Pending card authorization",
+        "counterparty": null,
+        "reference": null
+      }
+    ],
+    "ACC-0002": []
+  }
+}

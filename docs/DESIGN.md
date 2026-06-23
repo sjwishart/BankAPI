@@ -154,14 +154,18 @@ and would churn during reconciliation). Revisit if a use case needs them.
 
 ## 7. Tech stack & dependencies (proposed)
 
-- **Python 3.12+**
-- `httpx` — HTTP client with mTLS support
-- `authlib` — OAuth2 / OIDC / FAPI client, JWT handling
-- `cryptography` — key/cert handling, JWT signing
-- ISO 20022 generation — generate CAMT.053 from templates (e.g. Jinja2) or a
-  dedicated ISO 20022 library; evaluate during build.
-- `pydantic` — typed canonical model + config validation
-- `pytest` — tests, including fixture-based BNZ sandbox response mocks
+- **Python 3.11+**
+- **Core** — stdlib only. The canonical model, CAMT.053 generation, pipeline,
+  cursor store, and the dry-run path have no required third-party dependencies,
+  so tests/linters/dry-run install nothing heavy. CAMT.053 is generated with
+  `xml.etree`.
+- **`live` extra** (production integration only):
+  - `httpx` — HTTP client with mTLS support
+  - `authlib` — OAuth2 / OIDC / FAPI client, JWT handling
+  - `cryptography` — key/cert handling, request-object signing
+  - `pydantic` / `pydantic-settings` — typed config validation
+  - `paramiko` — SFTP delivery
+- **`dev` extra** — `pytest`, `ruff`, `mypy`.
 - Packaging/run: containerised; scheduled via the host platform's cron/scheduler.
 
 ---
