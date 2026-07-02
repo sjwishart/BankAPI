@@ -1,0 +1,799 @@
+<title>NZAB Farm Budget — Wireframe</title>
+<style>
+:root{
+  --ground:#F6F7F3; --surface:#FFFFFF; --ink:#1F2823; --muted:#5F6B63;
+  --line:#DDE2DB; --line-soft:#E9ECE5;
+  --brand:#2C5847; --brand-soft:#E4EDE7;
+  --s1:#2E7D52; --s2:#A8742C;              /* data series */
+  --good:#2E7D4F; --warn:#B7791F; --crit:#B5443A;
+  --good-bg:#E6F2EA; --warn-bg:#F6EEDD; --crit-bg:#F5E4E1;
+  --actual-bg:#EEF1EB; --lock:#8A958D;
+  --radius:6px;
+  --sans:ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.5 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.app{display:grid;grid-template-columns:216px 1fr;grid-template-rows:52px 1fr;height:100vh}
+/* top bar */
+.topbar{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.logo{font-weight:700;letter-spacing:.02em;color:var(--brand);font-size:15px;white-space:nowrap}
+.logo span{font-weight:400;color:var(--muted)}
+.wiretag{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:3px;padding:1px 6px}
+.ctx{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.ctx label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ctx select{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:4px 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid var(--line);background:var(--ground);white-space:nowrap}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+/* nav */
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:12px 0;overflow-y:auto}
+.nav h2{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 16px 4px;font-weight:600}
+.nav button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 16px;border-left:3px solid transparent;color:var(--ink)}
+.nav button:hover{background:var(--ground)}
+.nav button.on{border-left-color:var(--brand);background:var(--brand-soft);font-weight:600}
+/* main */
+.main{overflow:auto;padding:20px 24px 60px}
+.main h1{font-size:20px;margin:0 0 2px;text-wrap:balance}
+.main .sub{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.cards{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.grow{flex:1 1 260px}
+/* tables */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+td.lbl{text-align:left}
+tr.grp td{font-weight:700;border-top:2px solid var(--line);background:var(--ground)}
+tr.total td{font-weight:700;border-top:2px solid var(--ink)}
+td.neg{color:var(--crit)}
+td.actual{background:var(--actual-bg)}
+td.editable{background:#FDFEFC;border:1px dashed var(--line)}
+td.editable input{width:64px;border:0;background:none;text-align:right;font-variant-numeric:tabular-nums;padding:0}
+.cut{border-right:2px solid var(--brand)!important}
+/* pills & stats */
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:999px;padding:1px 9px}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:#8a5a12}
+.pill.crit{background:var(--crit-bg);color:var(--crit)} .pill.grey{background:var(--ground);color:var(--muted);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .d{font-size:12px;color:var(--muted)}
+.stat .v.good{color:var(--good)} .stat .v.crit{color:var(--crit)} .stat .v.warn{color:#8a5a12}
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:6px 12px}
+.btn:hover{background:var(--ground)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn.primary:hover{background:#234737}
+.btn.sm{padding:3px 9px;font-size:12px}
+/* entity diagram */
+.ediag{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;padding:10px 0}
+.ebox{border:1.5px solid var(--brand);border-radius:var(--radius);padding:10px 14px;background:var(--surface);min-width:200px}
+.ebox.trust{border-style:dashed}
+.ebox h4{margin:0;font-size:14px} .ebox p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.earrow{align-self:center;text-align:center;color:var(--muted);font-size:12px}
+.earrow .ln{display:block;font-size:18px;color:var(--brand)}
+/* wizard modal */
+.overlay{position:fixed;inset:0;background:rgba(31,40,35,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:var(--surface);border-radius:8px;max-width:640px;width:94%;max-height:88vh;overflow:auto;padding:20px 24px}
+.modal h2{margin:0 0 4px;font-size:17px}
+.steps{display:flex;gap:6px;margin:10px 0 16px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps span.on{background:var(--brand)}
+.field{margin:10px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.field input[type=number],.field input[type=text],.field select{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:6px 8px}
+.field input[type=range]{width:100%}
+.modal .foot{display:flex;justify-content:space-between;margin-top:18px;gap:8px}
+/* commentary */
+.cmt{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:4px 6px;font-size:12px}
+select.flag{border:1px solid var(--line);border-radius:var(--radius);font-size:12px;padding:2px 4px}
+/* doc preview */
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 1px 4px rgba(31,40,35,.08);max-width:720px;padding:36px 44px;font-family:var(--serif);font-size:14px;line-height:1.55}
+.paper h1{font-size:19px;font-family:var(--serif)} .paper h2{font-size:15px;margin:20px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.paper table{font-size:13px} .paper .foot{margin-top:28px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px;font-family:var(--sans)}
+.doccards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+.doccard{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px}
+.doccard h4{margin:0 0 6px} .doccard p{font-size:12px;color:var(--muted);margin:0 0 10px}
+/* charts */
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.chart h3{margin:0 0 2px;font-size:13px;font-weight:600}
+.chart .note{font-size:12px;color:var(--muted);margin:0 0 8px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;border-radius:4px;padding:4px 8px;z-index:60;display:none;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.mut{color:var(--muted)} .small{font-size:12px}
+ul.tight{margin:6px 0;padding-left:18px} ul.tight li{margin:3px 0}
+.alert{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:var(--radius);background:var(--surface);padding:10px 12px;margin-bottom:8px}
+.alert.crit{border-left-color:var(--crit)} .alert.good{border-left-color:var(--good)}
+.alert b{font-size:13px}
+.alert p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="logo">NZAB <span>· Farm Budget</span></div>
+    <span class="wiretag">Wireframe · demo data</span>
+    <div class="ctx">
+      <label for="ctxclient">Client</label>
+      <select id="ctxclient"><option>Henderson Group</option><option disabled>Kahu Pastoral (demo)</option><option disabled>Te Rua Farms (demo)</option></select>
+      <label for="ctxseason">Season</label>
+      <select id="ctxseason"><option>2026/27</option><option disabled>2025/26</option></select>
+      <span class="chip"><span class="dot" style="background:var(--brand)"></span><span id="ctxscen">—</span></span>
+      <span class="chip">Viewing: <b>&nbsp;Dec 2026</b>&nbsp;· Jun–Nov closed</span>
+    </div>
+  </header>
+  <nav class="nav" id="nav"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="tip" id="tip"></div>
+<div id="modalroot"></div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+const M = ["Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar","Apr","May"];
+const CLOSED = 6; // Jun–Nov actuals in
+const fmt = n => (n<0?"−":"") + Math.round(Math.abs(n)).toLocaleString("en-NZ");
+const fmt$ = n => "$"+fmt(n);
+const fmtk = n => (n<0?"−$":"$")+Math.round(Math.abs(n)/1000)+"k";
+const sum = a => a.reduce((x,y)=>x+y,0);
+
+/* advance-rate factor: fraction of announced milk price paid per kgMS in-month (wireframe simplification) */
+const ADV = [0.54,0.54,0.56,0.58,0.60,0.63,0.65,0.68,0.72,0.79,0.86,0.93];
+const KGMS_BUD = [2000,6000,18000,24000,26000,24000,21000,18000,15000,13000,12000,10000]; // 189,000 total
+const KGMS_ACT = [1950,6100,17600,23300,25200,22900]; // dry Nov creeping in
+
+const ACCOUNTS = [
+ {id:"milk",  g:"inc", n:"Milk income (advance)", drv:"kgMS × advance rate"},
+ {id:"retro", g:"inc", n:"Milk retro & dividend (prior season)"},
+ {id:"lssale",g:"inc", n:"Livestock sales", drv:"head × $/head"},
+ {id:"othinc",g:"inc", n:"Other farm income"},
+ {id:"wages", g:"fwe", n:"Wages & salaries"},
+ {id:"ahb",   g:"fwe", n:"Animal health & breeding"},
+ {id:"feed",  g:"fwe", n:"Feed purchased", drv:"t DM × $/t"},
+ {id:"graze", g:"fwe", n:"Grazing (young stock — Trust run-off)", ie:true},
+ {id:"fert",  g:"fwe", n:"Fertiliser & lime"},
+ {id:"rm",    g:"fwe", n:"Repairs & maintenance"},
+ {id:"vef",   g:"fwe", n:"Vehicles & fuel"},
+ {id:"elec",  g:"fwe", n:"Electricity & shed"},
+ {id:"admin", g:"fwe", n:"Administration"},
+ {id:"ins",   g:"fwe", n:"Insurance"},
+ {id:"rates", g:"fwe", n:"Rates"},
+ {id:"lspur", g:"fwe", n:"Livestock purchases", drv:"head × $/head"},
+ {id:"lease", g:"bel", n:"Land lease — Henderson Farm Trust", ie:true},
+ {id:"int",   g:"bel", n:"Interest", drv:"balance × rate"},
+ {id:"prin",  g:"bel", n:"Loan principal"},
+ {id:"tax",   g:"bel", n:"Tax (provisional)"},
+ {id:"drw",   g:"bel", n:"Drawings"},
+ {id:"capex", g:"bel", n:"Capital purchases (net)"},
+ {id:"gst",   g:"bel", n:"GST (net)"},
+];
+const GRPS = {inc:"Income", fwe:"Farm working expenses", bel:"Below operating"};
+
+function phase(total,w){ const t=sum(w); return w.map(x=>Math.round(total*x/t)); }
+const FLAT=[1,1,1,1,1,1,1,1,1,1,1,1];
+
+function buildBudget(milkPrice){
+  const L={};
+  L.milk  = KGMS_BUD.map((q,i)=>Math.round(q*ADV[i]*milkPrice));
+  L.retro = [115000,98000,0,0,25000,0,0,0,0,0,0,0];
+  L.lssale= [0,3800,14200,16800,0,0,4200,0,8400,18200,16800,12600]; // calves + culls ≈ 95k
+  L.othinc= phase(12000,FLAT);
+  L.wages = phase(165000,[1,1.2,1.3,1.2,1.1,1,1,1,.9,.9,.9,.9]);
+  L.ahb   = phase(85000,[.6,1.4,1.5,1.6,1.6,1.2,.8,.6,.6,.5,.4,.4]);
+  L.feed  = phase(160000,[1.4,1.5,1.3,.9,.7,.6,.8,1.2,1.3,1.1,.9,1]);
+  L.graze = phase(55000,[1,1,1,1,1,1,1,1,1,1,1,1]);
+  L.fert  = phase(95000,[.4,.4,1.4,1.8,1.5,1,.5,.3,.8,1.4,1.2,.6]);
+  L.rm    = phase(70000,[1,1,1.3,1.2,1,1,1,1,.9,.9,.9,.9]);
+  L.vef   = phase(45000,FLAT);
+  L.elec  = phase(38000,[.6,.9,1.2,1.3,1.3,1.2,1.1,1,1,.9,.8,.7]);
+  L.admin = phase(32000,FLAT);
+  L.ins   = [6500,0,0,6500,0,0,6500,0,0,6500,0,0];
+  L.rates = [0,0,12000,0,0,12000,0,0,0,0,0,0];
+  L.lspur = [0,0,0,8800,8800,0,0,0,0,0,0,0]; // 8 bulls
+  L.lease = [45000,0,0,45000,0,0,45000,0,0,45000,0,0];
+  L.int   = phase(205000,FLAT);
+  L.prin  = phase(60000,FLAT);
+  L.tax   = [0,0,18000,0,0,0,0,18000,0,0,0,18000];
+  L.drw   = phase(90000,FLAT);
+  L.capex = [0,0,0,12000,0,0,0,0,45000,0,28000,0];
+  L.gst   = [0,14000,0,-9000,0,12000,0,10000,0,6000,0,8000];
+  return L;
+}
+
+/* actuals Jun–Nov: production dip + dry-Nov feed + R&M timing slip (Sep→Oct) + fert deferral (timing) */
+function buildActuals(bud){
+  const f = {milk:null, wages:1.01, ahb:1.06, feed:[1,1,1.02,1.05,1.1,1.55], graze:1, fert:[1,1,.55,.7,1,1],
+             rm:[1,1,1,.35,1.85,1.05], vef:1.04, elec:1.02, admin:.98, ins:1, rates:1, lspur:1,
+             lease:1, int:1.03, prin:1, tax:1, drw:1, capex:1, gst:1, retro:1, lssale:[1,1,.92,1.05,1,1], othinc:.9};
+  const A={};
+  for(const a of ACCOUNTS){
+    A[a.id]=bud[a.id].slice(0,CLOSED).map((v,i)=>{
+      const fac=f[a.id]; if(fac==null) return v;
+      return Math.round(v*(Array.isArray(fac)?fac[i]:fac));
+    });
+  }
+  A.milk = KGMS_ACT.map((q,i)=>Math.round(q*ADV[i]*8.60)); // paid at budget announce until Dec cut
+  return A;
+}
+
+const STATE = {
+  view:"dashboard",
+  scenarios:[
+    {id:"v0", name:"Budget v0", kind:"budget", status:"locked", price:8.60, approved:"28 May 2026",
+     reason:"Season budget — approved with ANZ facility review", lines:buildBudget(8.60), kgms:KGMS_BUD.slice()},
+    {id:"wf", name:"Working forecast", kind:"working", status:"draft", price:8.60, approved:null,
+     reason:"Live working file", lines:buildBudget(8.60), kgms:KGMS_BUD.slice()},
+  ],
+  actuals:buildActuals(buildBudget(8.60)),
+  currentId:"wf",
+  gridScen:"wf", gridCompare:false, showDrivers:false,
+  cmpSel:"drift",
+  commentary:{ "feed|ytd":"Dry November — 40t PKE brought forward; expect further 30t Dec–Jan if no rain.",
+               "rm|ytd":"Effluent pond repair invoiced Sep, paid Oct — timing only." },
+  flags:{ "feed|ytd":"permanent", "rm|ytd":"timing", "fert|ytd":"timing" },
+  valBasis:"herd",
+  wizard:null,
+};
+const scen = id => STATE.scenarios.find(s=>s.id===id);
+const current = () => scen(STATE.currentId);
+
+/* blended year position: actuals for closed months + scenario for open */
+function yearPos(s){
+  const L={};
+  for(const a of ACCOUNTS) L[a.id]=s.lines[a.id].map((v,i)=> i<CLOSED ? STATE.actuals[a.id][i] : v);
+  return L;
+}
+function totals(L){
+  const inc=M.map((_,i)=>sum(ACCOUNTS.filter(a=>a.g==="inc").map(a=>L[a.id][i])));
+  const fwe=M.map((_,i)=>sum(ACCOUNTS.filter(a=>a.g==="fwe").map(a=>L[a.id][i])));
+  const bel=M.map((_,i)=>sum(ACCOUNTS.filter(a=>a.g==="bel").map(a=>L[a.id][i])));
+  const op = inc.map((v,i)=>v-fwe[i]);
+  const net= op.map((v,i)=>v-bel[i]);
+  let bank=[-95000]; for(let i=0;i<12;i++) bank.push(bank[i]+net[i]);
+  return {inc,fwe,bel,op,net,bank:bank.slice(1)};
+}
+const OD_LIMIT=250000;
+
+/* ================= NAV / ROUTER ================= */
+const NAVDEF=[
+ ["Overview",[["dashboard","Portfolio dashboard"]]],
+ ["Client setup",[["client","Client & entities"],["farms","Farms & arrangements"],["livestock","Livestock"],["plant","Plant, shares & land"],["facilities","Facilities & security"]]],
+ ["Planning",[["assumptions","Assumption sets"],["budget","Budget & forecast grid"],["scenarios","Scenarios & reforecasts"]]],
+ ["Monitoring",[["variance","Variance workbench"],["kpi","KPIs & benchmarking"]]],
+ ["Outputs",[["outputs","Documents"]]],
+];
+function renderNav(){
+  const el=document.getElementById("nav"); el.innerHTML="";
+  for(const [h,items] of NAVDEF){
+    const hh=document.createElement("h2"); hh.textContent=h; el.appendChild(hh);
+    for(const [id,label] of items){
+      const b=document.createElement("button"); b.textContent=label;
+      if(STATE.view===id) b.className="on";
+      b.onclick=()=>{STATE.view=id; render();};
+      el.appendChild(b);
+    }
+  }
+  document.getElementById("ctxscen").textContent = "Current forecast: "+current().name;
+}
+
+/* ================= SHARED ================= */
+function head(title,sub){ return `<h1>${title}</h1><p class="sub">${sub}</p>`; }
+function pill(t,c){ return `<span class="pill ${c}">${t}</span>`; }
+const tip=document.getElementById("tip");
+function attachTips(root){
+  root.querySelectorAll("[data-tip]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{tip.style.display="block";tip.textContent=el.dataset.tip;
+      tip.style.left=Math.min(e.clientX+12,window.innerWidth-180)+"px";tip.style.top=(e.clientY+14)+"px";});
+    el.addEventListener("mouseleave",()=>tip.style.display="none");
+  });
+}
+
+/* ================= VIEWS ================= */
+const VIEWS={};
+
+VIEWS.dashboard=()=>{
+  const yp=totals(yearPos(current())), bud=totals(scen("v0").lines);
+  const peak=Math.min(...yp.bank), peakM=M[yp.bank.indexOf(peak)];
+  const opYP=sum(yp.op), opB=sum(bud.op);
+  return head("Portfolio dashboard","Adviser home. One card per client group; alerts surface reforecast triggers, funding pressure and refix dates across the book.")+`
+  <div class="stats" style="margin-bottom:16px">
+    <div class="stat"><div class="k">Client groups</div><div class="v">14</div><div class="d">3 shown in demo</div></div>
+    <div class="stat"><div class="k">Budgets locked 26/27</div><div class="v">12 / 14</div><div class="d">2 in draft</div></div>
+    <div class="stat"><div class="k">Monitoring current</div><div class="v warn">9 / 14</div><div class="d">5 awaiting Nov actuals</div></div>
+    <div class="stat"><div class="k">Milk price (Fonterra)</div><div class="v">$8.10</div><div class="d">midpoint, cut from $8.60 — 10 Dec</div></div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><h3>Alerts</h3>
+    <div class="alert crit"><div><b>Henderson Group — milk price revision unapplied</b><p>Fonterra midpoint cut 50c on 10 Dec. Working forecast still prices milk at $8.60. Run a reforecast.</p></div><button class="btn sm" onclick="STATE.view='scenarios';render()">Open scenarios</button></div>
+    <div class="alert warn"><div><b>Henderson Dairy Ltd — peak OD headroom tightening</b><p>Year position peak ${fmtk(peak)} (${peakM}) against $250k limit under current forecast.</p></div><button class="btn sm" onclick="STATE.view='budget';render()">Open grid</button></div>
+    <div class="alert warn"><div><b>Henderson Dairy Ltd — $2.0M tranche refixes Mar 2027</b><p>Fixed 5.9% ends. Portfolio refix calendar shows 4 clients repricing this quarter.</p></div><button class="btn sm" onclick="STATE.view='facilities';render()">Facilities</button></div>
+    <div class="alert good"><div><b>Kahu Pastoral — November variance pack sent</b><p>Within 4% of budget YTD. No action.</p></div></div>
+  </div>
+  <div class="row">
+    <div class="card grow"><h3>Henderson Group ${pill("Active","good")}</h3>
+      <table><tr><td class="lbl">Year position operating surplus</td><td>${fmt$(opYP)}</td><td class="${opYP<opB?"neg":""}">${fmt$(opYP-opB)} vs budget</td></tr>
+      <tr><td class="lbl">Peak debt (forecast)</td><td>${fmtk(peak)}</td><td>${peakM} · limit $250k</td></tr>
+      <tr><td class="lbl">Last variance pack</td><td colspan="2">Nov 2026 · sent to client 8 Dec</td></tr></table>
+      <div style="margin-top:8px"><button class="btn sm primary" onclick="STATE.view='variance';render()">Variance workbench</button>
+      <button class="btn sm" onclick="STATE.view='budget';render()">Budget grid</button></div></div>
+    <div class="card grow"><h3>Kahu Pastoral ${pill("Demo — static","grey")}</h3>
+      <table><tr><td class="lbl">Sheep &amp; beef · Class 6 · King Country</td><td></td></tr>
+      <tr><td class="lbl">YTD variance</td><td>−3.8%</td></tr><tr><td class="lbl">Next: annual review Feb 2027</td><td></td></tr></table></div>
+    <div class="card grow"><h3>Te Rua Farms ${pill("Demo — static","grey")}</h3>
+      <table><tr><td class="lbl">Dairy · 50/50 sharemilker · Canterbury</td><td></td></tr>
+      <tr><td class="lbl">Budget 26/27</td><td>${pill("Draft","warn")}</td></tr><tr><td class="lbl">Two-ledger split: owner + sharemilker</td><td></td></tr></table></div>
+  </div>`;
+};
+
+VIEWS.client=()=>head("Client & entities — Henderson Group","Layer 0: the people, the legal entities, and how they own each other. The group is the consolidation and access-control boundary; the Trust–Company lease is a paired inter-entity flow, eliminated on consolidation.")+`
+  <div class="card" style="margin-bottom:14px"><h3>Entity structure</h3>
+    <div class="ediag">
+      <div class="ebox trust"><h4>Henderson Farm Trust</h4><p>Family trust · owns 142 ha platform + 60 ha run-off<br>Trustees: J &amp; M Henderson, R Cooke (independent)</p></div>
+      <div class="earrow"><span class="ln">⟶</span>leases land<br>$180k/yr · reviewed 2025<span class="ln" style="transform:scaleX(-1)">⟶</span>grazes young stock<br>$55k/yr</div>
+      <div class="ebox"><h4>Henderson Dairy Ltd</h4><p>Trading company · owns herd, plant, Fonterra shares<br>Shareholders: Trust 60% · J Henderson 20% · M Henderson 20%</p></div>
+    </div>
+    <p class="small mut">Consolidated group view eliminates the lease and grazing flows (paired lines, <code>counterparty_entity_id</code>).</p></div>
+  <div class="row">
+  <div class="card grow"><h3>Parties</h3><div class="tblwrap"><table>
+    <tr><th>Party</th><th>Roles</th><th>Contact</th></tr>
+    <tr><td class="lbl">James Henderson</td><td class="lbl">Trustee · Shareholder 20% · Director · Manager</td><td class="lbl">j.henderson@…</td></tr>
+    <tr><td class="lbl">Mere Henderson</td><td class="lbl">Trustee · Shareholder 20% · Director</td><td class="lbl">m.henderson@…</td></tr>
+    <tr><td class="lbl">Rob Cooke</td><td class="lbl">Independent trustee</td><td class="lbl">rc@cookeadvisory…</td></tr>
+    <tr><td class="lbl">Waikato Accounting Ltd</td><td class="lbl">Accountant (Xero adviser)</td><td class="lbl">—</td></tr>
+  </table></div></div>
+  <div class="card grow"><h3>Entities</h3><div class="tblwrap"><table>
+    <tr><th>Entity</th><th>Type</th><th>Balance date</th><th>GST</th><th>Actuals source</th></tr>
+    <tr><td class="lbl">Henderson Dairy Ltd</td><td class="lbl">Company</td><td>31 May</td><td>2-monthly, invoice</td><td class="lbl">${pill("Xero — connected","good")}</td></tr>
+    <tr><td class="lbl">Henderson Farm Trust</td><td class="lbl">Trust</td><td>31 Mar</td><td>6-monthly</td><td class="lbl">${pill("Xero — connected","good")}</td></tr>
+  </table></div>
+  <p class="small mut">Consents recorded per connection: who authorised, scope (read-only), date, revocation path.</p></div></div>`;
+
+VIEWS.farms=()=>head("Farms & operating arrangements","Layer 1: the physical unit and who farms it on what terms. One production plan can feed two entity budgets through an arrangement's split rules (sharemilking); Henderson is a simple owner-operator under the company.")+`
+  <div class="row">
+  <div class="card grow"><h3>Home farm — Piako Rd, Morrinsville</h3><div class="tblwrap"><table>
+    <tr><td class="lbl">Region (DairyBase)</td><td class="lbl">Waikato</td></tr>
+    <tr><td class="lbl">Effective / total ha</td><td class="lbl">142 / 151</td></tr>
+    <tr><td class="lbl">Farm type · system</td><td class="lbl">Dairy · System 3</td></tr>
+    <tr><td class="lbl">Supply</td><td class="lbl">Fonterra · #41728 · 190,000 kgMS target</td></tr>
+    <tr><td class="lbl">Operating arrangement</td><td class="lbl">${pill("Owner-operator","good")} Henderson Dairy Ltd (land leased from Trust)</td></tr>
+    <tr><td class="lbl">Benchmark dims</td><td class="lbl">Owner-operator · System 3 · Waikato</td></tr>
+  </table></div></div>
+  <div class="card grow"><h3>Land parcels</h3><div class="tblwrap"><table>
+    <tr><th>Parcel</th><th>ha</th><th>Tenure</th><th>Owner</th><th>Value (Jun 26)</th></tr>
+    <tr><td class="lbl">Milking platform (3 titles)</td><td>151</td><td class="lbl">Leased in</td><td class="lbl">Henderson Farm Trust</td><td>$9,060,000</td></tr>
+    <tr><td class="lbl">Run-off — Tahuna Rd</td><td>60</td><td class="lbl">Leased in (grazing)</td><td class="lbl">Henderson Farm Trust</td><td>$2,100,000</td></tr>
+  </table></div>
+  <p class="small mut">Owned run-off drives the imputed-lease adjustment in operating profit (KPIs module).</p></div></div>
+  <div class="card" style="margin-top:14px"><h3>Arrangement types this module must handle (concept check)</h3>
+  <div class="tblwrap"><table>
+    <tr><th>Type</th><th>Milk income split</th><th>Livestock owner</th><th>Budgets produced</th></tr>
+    <tr><td class="lbl">Owner-operator</td><td>100% operator</td><td class="lbl">Operator</td><td>1</td></tr>
+    <tr><td class="lbl">50/50 sharemilker (herd-owning)</td><td>~50 / 50 (contractual)</td><td class="lbl">Sharemilker</td><td><b>2</b> — owner + sharemilker from one production plan</td></tr>
+    <tr><td class="lbl">Variable order sharemilker</td><td>~20–30% to sharemilker</td><td class="lbl">Owner</td><td><b>2</b></td></tr>
+    <tr><td class="lbl">Contract milker</td><td>$/kgMS fee to operator</td><td class="lbl">Owner</td><td>2</td></tr>
+    <tr><td class="lbl">Lease</td><td>100% lessee, rent out</td><td class="lbl">Lessee</td><td>1–2</td></tr>
+  </table></div><p class="small mut">Splits stored as contract data per arrangement, never hard-coded. Te Rua Farms (dashboard) is the 50/50 demo case.</p></div>`;
+
+VIEWS.livestock=()=>{
+  const basis=STATE.valBasis;
+  const v=(n,p)=>fmt$(n*p);
+  return head("Livestock — stock reconciliation","Layer 2: this app is the subsidiary livestock ledger (the Xero pattern). Opening + births + purchases + transfers − deaths − sales = closing, per class, per scenario — numbers variance reports sit beside dollar variance.")+`
+  <div class="card" style="margin-bottom:14px"><h3>Henderson Dairy Ltd · 2026/27 plan vs actual-to-date</h3>
+  <div class="tblwrap"><table>
+    <tr><th>Class</th><th>Opening</th><th>Births</th><th>Purch.</th><th>Deaths</th><th>Sales</th><th>Transfers</th><th>Closing (plan)</th><th>Actual to Nov</th></tr>
+    <tr><td class="lbl">Mixed-age cows</td><td>412</td><td>—</td><td>—</td><td class="neg">6</td><td class="neg">84</td><td>+96 <span class="mut small">(R2 in)</span></td><td><b>418</b></td><td>415 ${pill("−3","warn")}</td></tr>
+    <tr><td class="lbl">R2 heifers</td><td>96</td><td>—</td><td>—</td><td class="neg">1</td><td>—</td><td class="neg">−96 <span class="mut small">(to MA)</span>, +99 <span class="mut small">(R1 in)</span></td><td><b>98</b></td><td>98 ${pill("on plan","good")}</td></tr>
+    <tr><td class="lbl">R1 heifers</td><td>99</td><td>+102 <span class="mut small">(kept)</span></td><td>—</td><td class="neg">2</td><td>—</td><td class="neg">−99 <span class="mut small">(to R2)</span></td><td><b>100</b></td><td>101 ${pill("+1","good")}</td></tr>
+    <tr><td class="lbl">Breeding bulls</td><td>0</td><td>—</td><td>+8</td><td>—</td><td class="neg">8</td><td>—</td><td><b>0</b></td><td>8 held ${pill("sale May","grey")}</td></tr>
+    <tr class="total"><td class="lbl">Total (su-weighted)</td><td>607</td><td></td><td></td><td></td><td></td><td></td><td><b>616</b></td><td>622</td></tr>
+  </table></div>
+  <p class="small mut">Class-change events (R2 → MA at 1 Jun) are paired transfers. Births driven by 22% planned replacement rate.</p></div>
+  <div class="card"><h3>Valuation <span style="float:right;font-weight:400">
+    <label class="small"><input type="radio" name="vb" ${basis==="herd"?"checked":""} onchange="STATE.valBasis='herd';render()"> IRD herd scheme</label>&nbsp;&nbsp;
+    <label class="small"><input type="radio" name="vb" ${basis==="mkt"?"checked":""} onchange="STATE.valBasis='mkt';render()"> Market (security)</label></span></h3>
+  <div class="tblwrap"><table>
+    <tr><th>Class</th><th>Closing #</th><th>$/head (${basis==="herd"?"herd scheme":"market"})</th><th>Value</th></tr>
+    <tr><td class="lbl">Mixed-age cows</td><td>418</td><td>${basis==="herd"?"1,850":"2,350"}</td><td>${basis==="herd"?v(418,1850):v(418,2350)}</td></tr>
+    <tr><td class="lbl">R2 heifers</td><td>98</td><td>${basis==="herd"?"1,420":"1,900"}</td><td>${basis==="herd"?v(98,1420):v(98,1900)}</td></tr>
+    <tr><td class="lbl">R1 heifers</td><td>100</td><td>${basis==="herd"?"820":"1,150"}</td><td>${basis==="herd"?v(100,820):v(100,1150)}</td></tr>
+    <tr class="total"><td class="lbl">Herd value</td><td>616</td><td></td><td>${basis==="herd"?fmt$(418*1850+98*1420+100*820):fmt$(418*2350+98*1900+100*1150)}</td></tr>
+  </table></div>
+  <p class="small mut">Same animals, two legitimate values: tax-aligned for accounts, market for the bank security schedule. Both stored; usage labelled.</p></div>`;
+};
+
+VIEWS.plant=()=>head("Plant, shares & balance sheet","Layer 2 continued: asset registers feed depreciation (operating profit adjustment), replacement planning (capex lines) and the security schedule.")+`
+  <div class="row">
+  <div class="card grow"><h3>Plant & machinery — Henderson Dairy Ltd</h3><div class="tblwrap"><table>
+    <tr><th>Asset</th><th>Bought</th><th>Cost</th><th>Book value</th><th>Market est.</th><th>Plan</th></tr>
+    <tr><td class="lbl">Milking plant (40-bail rotary upgrade)</td><td>2019</td><td>$420,000</td><td>$232,000</td><td>$260,000</td><td class="lbl">—</td></tr>
+    <tr><td class="lbl">Tractor — JD 6120M</td><td>2021</td><td>$118,000</td><td>$74,000</td><td>$82,000</td><td class="lbl">${pill("Replace Feb 27 · $45k net","warn")}</td></tr>
+    <tr><td class="lbl">Mixer wagon</td><td>2023</td><td>$62,000</td><td>$48,000</td><td>$50,000</td><td class="lbl">—</td></tr>
+    <tr><td class="lbl">Utes ×2, bikes ×3</td><td>—</td><td>$96,000</td><td>$51,000</td><td>$58,000</td><td class="lbl">—</td></tr>
+    <tr class="total"><td class="lbl">Total</td><td></td><td></td><td>$405,000</td><td>$450,000</td><td class="lbl">Depreciation 26/27: $92,000</td></tr>
+  </table></div>
+  <p class="small mut">The planned tractor replacement generates the Feb capex line in every scenario it belongs to.</p></div>
+  <div class="card grow"><h3>Shares & investments</h3><div class="tblwrap"><table>
+    <tr><th>Holding</th><th>Units</th><th>Value</th><th>Note</th></tr>
+    <tr><td class="lbl">Fonterra co-op shares</td><td>190,000</td><td>$836,000</td><td class="lbl">Backs 190k kgMS supply — growth scenarios surface share top-up</td></tr>
+    <tr><td class="lbl">Farm Source / rebates</td><td>—</td><td>$4,200</td><td class="lbl">—</td></tr>
+  </table></div>
+  <h3 style="margin-top:16px">Statement of position (group, market values, Jun 26)</h3>
+  <div class="tblwrap"><table>
+    <tr><td class="lbl">Land & buildings (Trust)</td><td>$11,160,000</td></tr>
+    <tr><td class="lbl">Herd (market)</td><td>$1,283,000</td></tr>
+    <tr><td class="lbl">Plant & shares (Company)</td><td>$1,290,000</td></tr>
+    <tr><td class="lbl">Term debt & OD drawn</td><td class="neg">−$3,295,000</td></tr>
+    <tr class="total"><td class="lbl">Group equity ≈ 76%</td><td>$10,438,000</td></tr>
+  </table></div></div></div>`;
+
+VIEWS.facilities=()=>head("Facilities & security","Layer 3: every interest and principal line in a scenario is a driver line (balance × rate). Repricing a floating rate assumption cascades across all clients; refix dates surface as portfolio risk events.")+`
+  <div class="row">
+  <div class="card grow"><h3>ANZ — Term loan · Henderson Dairy Ltd / Trust</h3><div class="tblwrap"><table>
+    <tr><th>Tranche</th><th>Balance</th><th>Rate</th><th>Type</th><th>Fixed until</th><th>Repayment</th></tr>
+    <tr><td class="lbl">Tranche A</td><td>$2,000,000</td><td>5.90%</td><td class="lbl">Fixed</td><td>${pill("Mar 2027","warn")}</td><td class="lbl">Interest-only</td></tr>
+    <tr><td class="lbl">Tranche B</td><td>$1,200,000</td><td>7.10%</td><td class="lbl">Floating (RBNZ set + 2.3%)</td><td>—</td><td class="lbl">Table · $5k/mo principal</td></tr>
+  </table></div>
+  <p class="small mut">Refix scenario: Tranche A at 6.8% from Apr 27 adds ~$18k/yr — one click to test in a what-if.</p></div>
+  <div class="card grow"><h3>Working capital</h3><div class="tblwrap"><table>
+    <tr><th>Facility</th><th>Limit</th><th>Drawn (Nov)</th><th>Review</th></tr>
+    <tr><td class="lbl">ANZ overdraft</td><td>$250,000</td><td>$118,000</td><td>Aug 2027</td></tr>
+    <tr><td class="lbl">Fonterra interest-free advance</td><td>$60,000</td><td>$0</td><td>—</td></tr>
+  </table></div></div></div>
+  <div class="card" style="margin-top:14px"><h3>Security schedule (generates into the bank pack)</h3><div class="tblwrap"><table>
+    <tr><th>Security</th><th>Granted by</th><th>Secures</th><th>Value basis</th><th>Value</th><th>LVR (pool)</th></tr>
+    <tr><td class="lbl">1st mortgage — platform & run-off</td><td class="lbl">Henderson Farm Trust</td><td class="lbl">All ANZ facilities</td><td class="lbl">Registered valuation 2025</td><td>$11,160,000</td><td rowspan="3"><b>26.5%</b></td></tr>
+    <tr><td class="lbl">GSA</td><td class="lbl">Henderson Dairy Ltd</td><td class="lbl">All ANZ facilities</td><td class="lbl">—</td><td>—</td></tr>
+    <tr><td class="lbl">Specific charge — herd</td><td class="lbl">Henderson Dairy Ltd</td><td class="lbl">All ANZ facilities</td><td class="lbl">Market</td><td>$1,283,000</td></tr>
+    <tr><td class="lbl">Cross-guarantee</td><td class="lbl">Trust ⇄ Company</td><td class="lbl">—</td><td class="lbl">—</td><td>—</td><td></td></tr>
+  </table></div></div>`;
+
+VIEWS.assumptions=()=>head("Assumption sets","Versioned shared objects, curated by analysts with provenance. A reforecast is 'same plan, new assumption set' — the delta then decomposes automatically in variance reporting.")+`
+  <div class="row">
+  <div class="card grow"><h3>Milk price — Fonterra 2026/27</h3><div class="tblwrap"><table>
+    <tr><th>Set</th><th>Announced</th><th>Midpoint</th><th>Status</th><th>Used by</th></tr>
+    <tr><td class="lbl">FON-2627-opening</td><td>May 2026</td><td>$8.60</td><td>${pill("Superseded","grey")}</td><td class="lbl">Budget v0 (pinned)</td></tr>
+    <tr><td class="lbl">FON-2627-dec</td><td>10 Dec 2026</td><td>$8.10</td><td>${pill("Current","good")}</td><td class="lbl">— apply via reforecast</td></tr>
+  </table></div>
+  <h3 style="margin-top:14px">Advance rate schedule (paid $/kgMS as % of announced, wireframe simplification)</h3>
+  <div class="tblwrap"><table><tr>${M.map(m=>`<th>${m}</th>`).join("")}</tr>
+  <tr>${ADV.map(a=>`<td>${Math.round(a*100)}%</td>`).join("")}</tr></table></div>
+  <p class="small mut">Provenance: entered by analyst · source: Fonterra announcement · locked scenarios record the exact values used.</p></div>
+  <div class="card grow"><h3>Interest rates</h3><div class="tblwrap"><table>
+    <tr><th>Set</th><th>Base</th><th>Date</th><th>Status</th></tr>
+    <tr><td class="lbl">RBNZ-2026-Q4</td><td>Floating base 4.80%</td><td>Nov 2026</td><td>${pill("Current","good")}</td></tr>
+  </table></div>
+  <h3 style="margin-top:14px">Livestock schedule ($/head, manual until AgriHQ licence confirmed)</h3>
+  <div class="tblwrap"><table>
+    <tr><th>Class</th><th>Budget</th><th>Current</th></tr>
+    <tr><td class="lbl">Boner cow</td><td>$800</td><td>$860</td></tr>
+    <tr><td class="lbl">Weaned dairy-beef calf</td><td>$180</td><td>$205</td></tr>
+  </table></div></div></div>`;
+
+/* ---------- BUDGET GRID ---------- */
+function gridRows(s, cmp){
+  const L=s.lines, B=scen("v0").lines;
+  const blend = s.id==="wf"; // working view shows year position; locked versions show their own stored values
+  let html="";
+  for(const g of ["inc","fwe","bel"]){
+    html+=`<tr class="grp"><td class="lbl">${GRPS[g]}</td>${M.map((_,i)=>`<td class="${i<CLOSED?"actual":""} ${i===CLOSED-1?"cut":""}"></td>`).join("")}<td></td>${cmp?"<td></td>":""}</tr>`;
+    for(const a of ACCOUNTS.filter(x=>x.g===g)){
+      const yr=sum(M.map((_,i)=> (blend&&i<CLOSED)?STATE.actuals[a.id][i]:L[a.id][i]));
+      const vb=yr-sum(B[a.id]);
+      html+=`<tr><td class="lbl">${a.n}${a.drv?` <span class="mut small" data-tip="Driver line: ${a.drv}">⚙</span>`:""}${a.ie?` <span class="mut small" data-tip="Inter-entity — eliminated on consolidation">⇄</span>`:""}</td>`;
+      html+=M.map((_,i)=>{
+        if(i<CLOSED){
+          const val = blend?STATE.actuals[a.id][i]:L[a.id][i];
+          const t = blend?"Actual (closed) — source: Xero":(s.kind==="reforecast"?"Actuals as snapshotted at reforecast":"Budget as approved (locked)");
+          return `<td class="actual ${i===CLOSED-1?"cut":""}" data-tip="${t}">${fmt(val)}</td>`;
+        }
+        if(s.id==="wf") return `<td class="editable"><input value="${L[a.id][i]}" data-acc="${a.id}" data-m="${i}" aria-label="${a.n} ${M[i]}"></td>`;
+        return `<td>${fmt(L[a.id][i])}</td>`;
+      }).join("");
+      html+=`<td><b>${fmt(yr)}</b></td>`;
+      if(cmp) html+=`<td class="${(g==="inc"?vb<0:vb>0)?"neg":""}">${vb===0?"—":fmt(vb)}</td>`;
+      html+="</tr>";
+    }
+  }
+  const t=totals(blend?yearPos(s):L), tb=totals(scen("v0").lines);
+  const line=(name,arr,barr)=>`<tr class="total"><td class="lbl">${name}</td>${arr.map((v,i)=>`<td class="${i<CLOSED?"actual":""} ${i===CLOSED-1?"cut":""} ${v<0?"neg":""}">${fmt(v)}</td>`).join("")}<td class="${sum(arr)<0?"neg":""}"><b>${fmt(sum(arr))}</b></td>${cmp?`<td>${fmt(sum(arr)-sum(barr))}</td>`:""}</tr>`;
+  html+=line("Operating surplus",t.op,tb.op);
+  html+=line("Net cashflow",t.net,tb.net);
+  html+=`<tr class="total"><td class="lbl">Closing bank ($250k OD limit)</td>${t.bank.map((v,i)=>`<td class="${i<CLOSED?"actual":""} ${i===CLOSED-1?"cut":""} ${v<-OD_LIMIT?"neg":""}" ${v<-OD_LIMIT?'data-tip="Exceeds OD limit"':""}>${fmt(v)}</td>`).join("")}<td></td>${cmp?"<td></td>":""}</tr>`;
+  return html;
+}
+VIEWS.budget=()=>{
+  const s=scen(STATE.gridScen);
+  return head("Budget & forecast grid — Henderson Dairy Ltd · 2026/27",
+  "Months across, canonical accounts down. Jun–Nov are locked actuals (shaded, from Xero); the cutover line advances at month-end close. Forecast cells are editable on the working forecast only — locked versions are read-only forever.")+`
+  <div class="card" style="margin-bottom:12px"><div class="row" style="align-items:center">
+    <div><label class="small mut">Scenario&nbsp;</label>
+      <select onchange="STATE.gridScen=this.value;render()">${STATE.scenarios.map(x=>`<option value="${x.id}" ${x.id===STATE.gridScen?"selected":""}>${x.name}${x.status==="locked"?" 🔒":""}</option>`).join("")}</select></div>
+    <label class="small"><input type="checkbox" ${STATE.gridCompare?"checked":""} onchange="STATE.gridCompare=this.checked;render()"> Compare vs Budget v0 (full-year Δ)</label>
+    <span class="chip">${s.status==="locked"?"🔒 Locked "+(s.approved?("· approved "+s.approved):""):"✎ Editable — forecast months only"}</span>
+    <span class="chip">Milk price: <b>&nbsp;$${s.price.toFixed(2)}</b></span>
+    <button class="btn sm" style="margin-left:auto" onclick="STATE.view='scenarios';render()">New reforecast →</button>
+  </div></div>
+  <div class="card"><div class="tblwrap"><table>
+    <tr><th style="min-width:230px">Account</th>${M.map((m,i)=>`<th class="${i<CLOSED?"actual":""} ${i===CLOSED-1?"cut":""}">${m}${i<CLOSED?" ✓":""}</th>`).join("")}<th>Year</th>${STATE.gridCompare?"<th>Δ v0</th>":""}</tr>
+    ${gridRows(s,STATE.gridCompare)}
+  </table></div>
+  <div class="legend"><span><i style="background:var(--actual-bg);border:1px solid var(--line)"></i>Actual (closed month)</span>
+  <span><i style="background:#FDFEFC;border:1px dashed var(--line)"></i>Editable forecast</span>
+  <span>⚙ driver line (qty × price)</span><span>⇄ inter-entity</span><span>Year column = year position (actuals + forecast)</span></div></div>`;
+};
+
+/* ---------- SCENARIOS + WIZARD ---------- */
+VIEWS.scenarios=()=>{
+  const rows=STATE.scenarios.map(s=>{
+    const t=totals(s.kind==="budget"?s.lines:yearPos(s));
+    return `<tr><td class="lbl"><b>${s.name}</b><br><span class="small mut">${s.reason}</span></td>
+    <td class="lbl">${s.kind}</td><td>${s.status==="locked"?pill("Locked 🔒","grey"):pill("Draft ✎","warn")}</td>
+    <td>$${s.price.toFixed(2)}</td><td>${fmt$(sum(t.op))}</td><td>${fmtk(Math.min(...t.bank))}</td>
+    <td class="lbl">${s.id===STATE.currentId?pill("Current forecast","good"):""}</td>
+    <td class="lbl"><button class="btn sm" onclick="STATE.gridScen='${s.id}';STATE.view='budget';render()">Open</button></td></tr>`;
+  }).join("");
+  return head("Scenarios & reforecasts","The version spine: Budget v0 locked at approval, each reforecast a full-year snapshot (actuals-to-date + adjusted forecast) with reason and assumption lineage. The 'current forecast' pointer designates what monitoring compares against.")+`
+  <div class="card" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center">
+    <h3 style="margin:0">Version history — Henderson Dairy Ltd · 2026/27</h3>
+    <button class="btn primary" onclick="openWizard()">＋ New reforecast</button></div>
+  <div class="tblwrap"><table>
+    <tr><th>Version</th><th>Kind</th><th>Status</th><th>Milk $</th><th>Op. surplus (yr)</th><th>Peak debt</th><th></th><th></th></tr>
+    ${rows}
+  </table></div></div>
+  <div class="card"><h3>Concept notes for testing</h3><ul class="tight small">
+    <li>Locked versions are immutable — open Budget v0 in the grid: no editable cells.</li>
+    <li>The wizard snapshots <i>actuals to Nov + working forecast Dec–May</i>, then cascades driver changes. Try the Dec milk-price cut ($8.10).</li>
+    <li>What-if scenarios (land purchase, refix stress) would branch the same way but never enter the reforecast lineage unless promoted.</li>
+  </ul></div>`;
+};
+
+function openWizard(){ STATE.wizard={step:1, price:8.10, prod:-2, feedAdj:15000, intBp:0, reason:"Fonterra midpoint cut to $8.10 (10 Dec)"}; renderModal(); }
+function wizNext(d){ STATE.wizard.step+=d; renderModal(); }
+function wizApply(){
+  const w=STATE.wizard, wf=scen("wf");
+  const rf={ id:"rf"+STATE.scenarios.length, name:"Reforecast v"+(STATE.scenarios.filter(s=>s.kind==="reforecast").length+1),
+    kind:"reforecast", status:"locked", price:w.price, approved:"12 Dec 2026 (demo)", reason:w.reason,
+    kgms:wf.kgms.map((q,i)=> i<CLOSED?KGMS_ACT[i]:Math.round(q*(1+w.prod/100))), lines:{} };
+  for(const a of ACCOUNTS) rf.lines[a.id]=wf.lines[a.id].map((v,i)=> i<CLOSED?STATE.actuals[a.id][i]:v);
+  rf.lines.milk = rf.kgms.map((q,i)=> i<CLOSED?STATE.actuals.milk[i]:Math.round(q*ADV[i]*w.price));
+  rf.lines.feed = rf.lines.feed.map((v,i)=> i>=CLOSED&&i<9 ? v+Math.round(w.feedAdj/3):v);
+  rf.lines.int  = rf.lines.int.map((v,i)=> i>=CLOSED ? Math.round(v*(1+w.intBp/10000*12)):v);
+  STATE.scenarios.push(rf);
+  STATE.currentId=rf.id;
+  // working forecast continues from the reforecast
+  wf.lines=JSON.parse(JSON.stringify(rf.lines)); wf.kgms=rf.kgms.slice(); wf.price=w.price;
+  STATE.wizard=null; STATE.gridScen="wf"; STATE.view="variance"; STATE.cmpSel="drift"; render();
+}
+function wizDelta(){
+  const w=STATE.wizard, wf=scen("wf");
+  let dMilk=0,dVol=0;
+  for(let i=CLOSED;i<12;i++){
+    const q0=wf.kgms[i], q1=Math.round(q0*(1+w.prod/100));
+    dMilk+=q1*ADV[i]*(w.price-wf.price); dVol+=(q1-q0)*ADV[i]*wf.price;
+  }
+  return {dMilk,dVol,dFeed:-w.feedAdj,dInt:-Math.round(sum(wf.lines.int.slice(CLOSED))*(w.intBp/10000*12)),
+          total:dMilk+dVol-w.feedAdj-Math.round(sum(wf.lines.int.slice(CLOSED))*(w.intBp/10000*12))};
+}
+function renderModal(){
+  const root=document.getElementById("modalroot"), w=STATE.wizard;
+  if(!w){root.innerHTML="";return;}
+  let body="";
+  if(w.step===1) body=`
+    <p class="small">Snapshot basis: <b>actuals Jun–Nov</b> (closed) + <b>working forecast Dec–May</b>. Budget v0 is untouched — this creates a new locked version.</p>
+    <div class="field"><label>Reason (recorded on the version, shows in drift reports)</label>
+    <input type="text" value="${w.reason}" oninput="STATE.wizard.reason=this.value"></div>`;
+  if(w.step===2) body=`
+    <div class="field"><label>Milk price — announced midpoint (was $8.60; Fonterra current $8.10)</label>
+    <input type="number" step="0.05" value="${w.price}" oninput="STATE.wizard.price=+this.value;renderModal()"></div>
+    <div class="field"><label>Production vs plan, remaining months: <b>${w.prod}%</b> (dry-summer risk)</label>
+    <input type="range" min="-10" max="5" step="1" value="${w.prod}" oninput="STATE.wizard.prod=+this.value;renderModal()"></div>
+    <div class="field"><label>Additional feed Dec–Feb ($)</label>
+    <input type="number" step="5000" value="${w.feedAdj}" oninput="STATE.wizard.feedAdj=+this.value;renderModal()"></div>
+    <div class="field"><label>Interest rate change (bp on floating, remaining months)</label>
+    <input type="number" step="25" value="${w.intBp}" oninput="STATE.wizard.intBp=+this.value;renderModal()"></div>`;
+  if(w.step===3){ const d=wizDelta(); body=`
+    <p class="small">Full-year effect vs current working forecast — decomposed from drivers, ready for the drift bridge:</p>
+    <table>
+    <tr><td class="lbl">Milk price effect (${w.price<8.60?"−":"+"}$${Math.abs(8.60-w.price).toFixed(2)} on remaining kgMS)</td><td class="${d.dMilk<0?"neg":""}">${fmt$(d.dMilk)}</td></tr>
+    <tr><td class="lbl">Milk volume effect (${w.prod}%)</td><td class="${d.dVol<0?"neg":""}">${fmt$(d.dVol)}</td></tr>
+    <tr><td class="lbl">Feed response</td><td class="${d.dFeed<0?"neg":""}">${fmt$(d.dFeed)}</td></tr>
+    <tr><td class="lbl">Interest</td><td class="${d.dInt<0?"neg":""}">${fmt$(d.dInt)}</td></tr>
+    <tr class="total"><td class="lbl">Net full-year operating impact</td><td class="${d.total<0?"neg":""}"><b>${fmt$(d.total)}</b></td></tr>
+    </table>
+    <p class="small mut">On create: version locks, becomes the current forecast, and the working forecast continues from it.</p>`;}
+  root.innerHTML=`<div class="overlay" onclick="if(event.target===this){STATE.wizard=null;renderModal()}">
+   <div class="modal" role="dialog" aria-label="Reforecast wizard">
+    <h2>Reforecast wizard</h2><p class="small mut" style="margin:0">Step ${w.step} of 3 — ${["Snapshot & reason","Key drivers","Review & create"][w.step-1]}</p>
+    <div class="steps">${[1,2,3].map(i=>`<span class="${i<=w.step?"on":""}"></span>`).join("")}</div>
+    ${body}
+    <div class="foot">
+      <button class="btn" onclick="STATE.wizard=null;renderModal()">Cancel</button>
+      <div>
+      ${w.step>1?`<button class="btn" onclick="wizNext(-1)">← Back</button>`:""}
+      ${w.step<3?`<button class="btn primary" onclick="wizNext(1)">Next →</button>`:`<button class="btn primary" onclick="wizApply()">Create Reforecast 🔒</button>`}
+      </div></div></div></div>`;
+}
+
+/* ---------- VARIANCE ---------- */
+const CMPS={
+  bva:{n:"① Budget v0 vs Actual (YTD Jun–Nov)", a:()=>scen("v0").lines, b:()=>STATE.actuals, months:CLOSED, note:"The classic month/YTD variance report."},
+  fva:{n:"② Current forecast vs Actual (YTD)", a:()=>current().lines, b:()=>STATE.actuals, months:CLOSED, note:"Is the current plan tracking?"},
+  drift:{n:"③ Budget v0 vs Current forecast (full-year drift)", a:()=>scen("v0").lines, b:()=>yearPos(current()), months:12, note:"What changed since the bank approved the budget, and why."},
+  outlook:{n:"④ Year position vs Budget v0 (full year)", a:()=>scen("v0").lines, b:()=>yearPos(current()), months:12, note:"Actual + forecast blended against the original commitment."},
+};
+function waterfall(elId){
+  const B=totals(scen("v0").lines), C=totals(yearPos(current()));
+  const v0=scen("v0"), cur=current();
+  let dP=0,dV=0;
+  for(let i=0;i<12;i++){
+    const q0=v0.kgms[i], q1=(i<CLOSED?KGMS_ACT[i]:cur.kgms[i]);
+    const p0=v0.price, p1=(i<CLOSED?8.60:cur.price);
+    dP+=q1*ADV[i]*(p1-p0); dV+=(q1-q0)*ADV[i]*p0;
+  }
+  const yl=yearPos(cur), bl=v0.lines;
+  const dMilkTot=sum(yl.milk)-sum(bl.milk);
+  const dOthInc=(sum(yl.lssale)+sum(yl.othinc)+sum(yl.retro))-(sum(bl.lssale)+sum(bl.othinc)+sum(bl.retro));
+  const dFeed=-(sum(yl.feed)-sum(bl.feed));
+  const dFweO=-((sum(totalsGrp(yl,"fwe"))-sum(yl.feed))-(sum(totalsGrp(bl,"fwe"))-sum(bl.feed)));
+  const resid=(sum(C.op)-sum(B.op))-(dP+dV+dOthInc+dFeed+dFweO);
+  const steps=[["Budget v0 op. surplus",sum(B.op),"t"],["Milk price",dP,"d"],["Milk volume",dV,"d"],
+    ["Other income",dOthInc,"d"],["Feed",dFeed,"d"],["Other FWE",dFweO,"d"],["Residual/timing",resid,"d"],
+    ["Forecast op. surplus",sum(C.op),"t"]];
+  // svg
+  const W=760,H=260,pad=46,bw=(W-pad-10)/steps.length-14;
+  let x=pad, bars="";
+  const lo=0, hi=Math.max(sum(B.op),sum(C.op))*1.15;
+  const y=v=>H-24-(v-lo)/(hi-lo)*(H-50);
+  let prev=0;
+  steps.forEach((s,i)=>{
+    let y0,y1,color;
+    if(s[2]==="t"){ y0=y(0); y1=y(s[1]); color="var(--lock)"; prev=s[1]; }
+    else { const from=prev, to=prev+s[1]; y0=y(from); y1=y(to); color=s[1]>=0?"var(--good)":"var(--crit)"; prev=to; }
+    const top=Math.min(y0,y1), h=Math.max(3,Math.abs(y0-y1));
+    bars+=`<rect x="${x}" y="${top}" width="${bw}" height="${h}" rx="3" fill="${color}" data-tip="${s[0]}: ${fmtk(s[1])}"></rect>`;
+    bars+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" font-size="10" fill="var(--ink)" font-family="var(--sans)">${fmtk(s[1])}</text>`;
+    bars+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="var(--sans)">${s[0].split(" ").slice(0,2).join(" ")}</text>`;
+    if(i<steps.length-1) bars+=`<line x1="${x+bw}" y1="${y(prev)}" x2="${x+bw+14}" y2="${y(prev)}" stroke="var(--line)" stroke-dasharray="3 2"/>`;
+    x+=bw+14;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Drift bridge from budget to forecast operating surplus" style="width:100%;max-width:820px">
+    <line x1="${pad-6}" y1="${y(0)}" x2="${W-4}" y2="${y(0)}" stroke="var(--line)"/>
+    ${bars}</svg>`;
+}
+function totalsGrp(L,g){ return M.map((_,i)=>sum(ACCOUNTS.filter(a=>a.g===g).map(a=>L[a.id][i]))); }
+
+VIEWS.variance=()=>{
+  const c=CMPS[STATE.cmpSel], A=c.a(), Bv=c.b(), mm=c.months;
+  const rows=ACCOUNTS.map(a=>{
+    const av=sum(A[a.id].slice(0,mm)), bv=sum((Bv[a.id]||[]).slice(0,mm));
+    const dv=bv-av; if(av===0&&bv===0) return "";
+    const bad=a.g==="inc"?dv<0:dv>0;
+    const key=a.id+"|ytd";
+    let split="";
+    if(a.id==="milk"&&STATE.cmpSel!=="bva"&&STATE.cmpSel!=="fva"){
+      split=`<span class="small mut" data-tip="Decomposed from driver data (kgMS × rate)">price/vol split available</span>`;
+    }
+    return `<tr><td class="lbl">${a.n}</td><td>${fmt(av)}</td><td>${fmt(bv)}</td>
+      <td class="${bad?"neg":""}">${dv===0?"—":fmt(dv)}</td>
+      <td>${av?Math.round(dv/Math.abs(av)*100)+"%":"—"}</td>
+      <td class="lbl"><select class="flag" onchange="STATE.flags['${key}']=this.value" aria-label="Variance flag ${a.n}">
+        <option value="">—</option>
+        ${["price","volume","timing","permanent"].map(f=>`<option ${STATE.flags[key]===f?"selected":""}>${f}</option>`).join("")}
+      </select> ${split}</td>
+      <td class="lbl" style="min-width:240px;white-space:normal"><input class="cmt" placeholder="Commentary — flows to reports…" value="${STATE.commentary[key]||""}" onchange="STATE.commentary['${key}']=this.value" aria-label="Commentary ${a.n}"></td></tr>`;
+  }).join("");
+  const isDrift=STATE.cmpSel==="drift";
+  return head("Variance workbench","The monthly monitoring loop. Pick a comparison, review variances, classify (price/volume/timing/permanent) and write one-line commentary — it persists and renders into the variance pack, the bank pack and the strategic review. Target: under 30 minutes per client.")+`
+  <div class="card" style="margin-bottom:12px"><div class="row" style="align-items:center">
+    <select onchange="STATE.cmpSel=this.value;render()">${Object.entries(CMPS).map(([k,v])=>`<option value="${k}" ${k===STATE.cmpSel?"selected":""}>${v.n}</option>`).join("")}</select>
+    <span class="small mut">${c.note}</span>
+    <span class="chip" style="margin-left:auto">Current forecast: <b>&nbsp;${current().name}</b> · $${current().price.toFixed(2)}</span></div></div>
+  ${isDrift?`<div class="chart" style="margin-bottom:12px"><h3>Drift bridge — operating surplus, Budget v0 → current forecast</h3>
+    <p class="note">Each step traceable to an assumption-set diff or recorded edit. ${current().kind==="working"&&STATE.scenarios.length<3?"<b>Run the reforecast wizard (Scenarios) to see the milk-price cut land here.</b>":""}</p>
+    ${waterfall()}
+    <div class="legend"><span><i style="background:var(--lock)"></i>Totals</span><span><i style="background:var(--good)"></i>Favourable</span><span><i style="background:var(--crit)"></i>Unfavourable</span></div></div>`:""}
+  <div class="card"><div class="tblwrap"><table>
+    <tr><th>Account</th><th>${isDrift||STATE.cmpSel==="outlook"?"Budget v0 (yr)":"Budget/forecast (YTD)"}</th><th>${isDrift?"Forecast (yr)":STATE.cmpSel==="outlook"?"Year position":"Actual (YTD)"}</th><th>Var $</th><th>Var %</th><th>Flag</th><th>Commentary</th></tr>
+    ${rows}
+  </table></div>
+  <p class="small mut">Timing-flagged variances offer “shift phasing” on the working forecast rather than a re-key (concept — not wired in wireframe).</p></div>`;
+};
+
+/* ---------- KPI ---------- */
+VIEWS.kpi=()=>{
+  const yp=totals(yearPos(current()));
+  const kg=sum(current().kgms.map((q,i)=>i<CLOSED?KGMS_ACT[i]:q));
+  const opCash=sum(yp.op);
+  const adj={ls:12000, lab:-65000, feedinv:-8000, runoff:-38000, dep:-92000};
+  const op=opCash+adj.ls+adj.lab+adj.feedinv+adj.runoff+adj.dep;
+  const gfr=sum(yp.inc);
+  const fwe=sum(yp.fwe);
+  const be=(fwe+sum(yearPos(current()).int)+180000+54000+90000-sum(yearPos(current()).lssale)-12000)/kg;
+  return head("KPIs & benchmarking","Computed per scenario so KPIs compare budget-vs-actual too. Operating profit follows the DairyNZ convention: cash result plus the five non-cash adjustments — a cash-only ledger can't produce benchmark-comparable figures.")+`
+  <div class="stats" style="margin-bottom:14px">
+    <div class="stat"><div class="k">Operating profit</div><div class="v">${fmtk(op)}</div><div class="d">after 5 non-cash adjustments</div></div>
+    <div class="stat"><div class="k">Op. profit / ha</div><div class="v">${fmt$(op/142)}</div><div class="d">142 effective ha</div></div>
+    <div class="stat"><div class="k">Op. profit / kgMS</div><div class="v">$${(op/kg).toFixed(2)}</div><div class="d">${fmt(kg)} kgMS forecast</div></div>
+    <div class="stat"><div class="k">FWE / kgMS</div><div class="v">$${(fwe/kg).toFixed(2)}</div><div class="d">GFR ${fmtk(gfr)}</div></div>
+    <div class="stat"><div class="k">Break-even milk price</div><div class="v warn">$${be.toFixed(2)}</div><div class="d">incl. interest, lease, tax, drawings</div></div>
+    <div class="stat"><div class="k">Group equity</div><div class="v good">76%</div><div class="d">market values</div></div>
+  </div>
+  <div class="row">
+  <div class="card grow"><h3>Non-cash adjustments (DairyNZ operating profit)</h3><div class="tblwrap"><table>
+    <tr><td class="lbl">Cash operating surplus (year position)</td><td>${fmt$(opCash)}</td></tr>
+    <tr><td class="lbl">1 · Change in livestock numbers</td><td>${fmt$(adj.ls)}</td></tr>
+    <tr><td class="lbl">2 · Unpaid family labour &amp; management</td><td class="neg">${fmt$(adj.lab)}</td></tr>
+    <tr><td class="lbl">3 · Feed inventory change</td><td class="neg">${fmt$(adj.feedinv)}</td></tr>
+    <tr><td class="lbl">4 · Owned run-off adjustment (imputed lease)</td><td class="neg">${fmt$(adj.runoff)}</td></tr>
+    <tr><td class="lbl">5 · Depreciation</td><td class="neg">${fmt$(adj.dep)}</td></tr>
+    <tr class="total"><td class="lbl">Operating profit</td><td>${fmt$(op)}</td></tr>
+  </table></div><p class="small mut">Defaults per DairyNZ Economic Survey methodology; adviser can override each.</p></div>
+  <div class="card grow"><h3>vs benchmark group — Waikato · System 3 · owner-operator</h3>
+  <div class="tblwrap"><table>
+    <tr><th>Measure</th><th>This farm</th><th>Group median</th><th>Top quartile</th></tr>
+    <tr><td class="lbl">Op. profit / ha</td><td><b>${fmt$(op/142)}</b></td><td>$3,180</td><td>$4,650</td></tr>
+    <tr><td class="lbl">FWE / kgMS</td><td><b>$${(fwe/kg).toFixed(2)}</b></td><td>$4.45</td><td>$3.95</td></tr>
+    <tr><td class="lbl">Op. expenses % of GFR</td><td><b>${Math.round(fwe/gfr*100)}%</b></td><td>62%</td><td>54%</td></tr>
+  </table></div>
+  <p class="small mut">Benchmark data is annual/seasonal (DairyBase), plus NZAB internal portfolio percentiles. Demo values are illustrative.</p></div></div>`;
+};
+
+/* ---------- OUTPUTS ---------- */
+VIEWS.outputs=()=>{
+  const yp=totals(yearPos(current())), bud=totals(scen("v0").lines);
+  const peak=Math.min(...yp.bank), peakM=M[yp.bank.indexOf(peak)];
+  const cmts=Object.entries(STATE.commentary).filter(([,v])=>v).map(([k,v])=>{
+    const a=ACCOUNTS.find(x=>x.id===k.split("|")[0]); const f=STATE.flags[k];
+    return `<tr><td class="lbl">${a?a.n:k}</td><td class="lbl">${f?`<i>[${f}]</i> `:""}${v}</td></tr>`;
+  }).join("");
+  return head("Documents","Every output is a rendered, versioned snapshot of scenario data plus persisted commentary — traceable to exact scenario versions and assumption sets, retained immutably once sent.")+`
+  <div class="doccards">
+    <div class="doccard"><h4>Monthly variance pack</h4><p>Nov 2026 · four canonical comparisons, drift bridge, commentary. Preview below is live from this session's data and commentary.</p><button class="btn sm primary">Generate PDF + Excel</button></div>
+    <div class="doccard"><h4>Request for finance</h4><p>Structure per bank template (P0 validation). Group diagram, 3-yr history, proposal scenario, sensitivity, security schedule, track record.</p><button class="btn sm">Open builder (skeleton)</button></div>
+    <div class="doccard"><h4>Strategic review</h4><p>Season in review, multi-year KPIs, benchmarking, structure review, scenario library, agreed actions.</p><button class="btn sm">Open builder (skeleton)</button></div>
+  </div>
+  <div class="paper">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h1 style="margin:0">Variance report — November 2026</h1><span style="font-family:var(--sans);font-size:11px;color:var(--muted)">NZAB · CONFIDENTIAL</span></div>
+    <p class="mut" style="margin:2px 0 0">Henderson Dairy Ltd · 2026/27 season · prepared 12 Dec 2026</p>
+    <h2>Summary — year position vs approved budget</h2>
+    <table>
+      <tr><td class="lbl">Operating surplus — full-year outlook</td><td>${fmt$(sum(yp.op))}</td><td class="${sum(yp.op)<sum(bud.op)?"neg":""}">${fmt$(sum(yp.op)-sum(bud.op))} vs Budget v0</td></tr>
+      <tr><td class="lbl">Peak overdraft (forecast)</td><td>${fmtk(peak)} in ${peakM}</td><td>facility limit $250k ${peak<-OD_LIMIT?"— <b>breach forecast</b>":"— headroom "+fmtk(OD_LIMIT+peak)}</td></tr>
+      <tr><td class="lbl">Milk price assumption</td><td>$${current().price.toFixed(2)}</td><td>Budget v0: $8.60 ${current().price<8.6?"(reforecast applied)":"(revision <b>not yet applied</b>)"}</td></tr>
+    </table>
+    <h2>Adviser commentary</h2>
+    ${cmts?`<table>${cmts}</table>`:`<p class="mut"><i>No commentary yet — write it in the Variance workbench and it appears here.</i></p>`}
+    <h2>Basis</h2>
+    <p class="small">Actuals: Xero, Jun–Nov 2026 (closed). Forecast: ${current().name} ($${current().price.toFixed(2)} milk). Comparison baseline: Budget v0, approved 28 May 2026 (locked). Variances classified price / volume / timing / permanent; timing variances expected to reverse in-season.</p>
+    <div class="foot">Henderson Group · scenario ${current().id} vs v0 · assumption sets FON-2627 · generated 12 Dec 2026 · document v1 · retained 7 years</div>
+  </div>`;
+};
+
+/* ================= RENDER ================= */
+function render(){
+  renderNav();
+  renderModal();
+  const main=document.getElementById("main");
+  main.innerHTML=VIEWS[STATE.view]();
+  main.querySelectorAll("td.editable input").forEach(inp=>{
+    inp.addEventListener("change",()=>{
+      const s=scen("wf"); s.lines[inp.dataset.acc][+inp.dataset.m]=Math.round(+inp.value||0);
+      render();
+    });
+  });
+  attachTips(main);
+  window.scrollTo(0,0);
+}
+render();
+</script>
