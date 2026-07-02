@@ -30,6 +30,7 @@ parses it natively. See [docs/DESIGN.md](docs/DESIGN.md) for the full rationale.
 | --- | --- |
 | [docs/DESIGN.md](docs/DESIGN.md) | Architecture, data flow, data mapping, security, and open questions. |
 | [docs/ONBOARDING.md](docs/ONBOARDING.md) | External access checklist: BNZ portal, Payments NZ accreditation, NetSuite setup. |
+| [docs/farm-budgeting/PLAN.md](docs/farm-budgeting/PLAN.md) | Plan for a separate initiative: NZAB's internal farm cashflow budgeting app (reuses this connector for open-banking ingestion). |
 
 ## Tech stack
 
